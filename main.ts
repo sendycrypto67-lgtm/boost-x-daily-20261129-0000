@@ -57,5 +57,15 @@ for (const item of posts) {
   }
 }
 
+// The bounty reads every post from one public account, so all of them must
+// share one handle; a mixed list would fail the site's entry_link check.
+const handles = posts.map((item) => {
+  const m = /^(?:https?:\/\/)(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([^/]+)\/status\/\d+$/.exec(item as string);
+  return m ? m[1] : '';
+});
+if (new Set(handles).size > 1) {
+  fail(`all posts must come from one X account, got: ${[...new Set(handles)].join(', ')}`);
+}
+
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(join(OUTPUT_DIR, POSTS_FILE), raw);
